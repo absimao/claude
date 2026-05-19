@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code — Guia de Migração para Devs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Instrument+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c0c0f;
+    --surface: #13131a;
+    --surface2: #1a1a24;
+    --border: rgba(255,255,255,0.07);
+    --accent: #d97f3a;
+    --accent2: #7c6dfa;
+    --accent3: #3aafbb;
+    --text: #e8e6f0;
+    --muted: #7a7890;
+    --green: #3ac97a;
+    --red: #f55;
+    --win: #4fa3ff;
+    --mac: #c0a060;
+    --linux: #e56a3a;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 80px 24px 60px;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 30% 40%, rgba(217,127,58,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 75% 55%, rgba(124,109,250,0.10) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(217,127,58,0.12);
+    border: 1px solid rgba(217,127,58,0.3);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 40px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero-badge::before { content: '●'; font-size: 8px; animation: pulse 2s ease-in-out infinite; }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 7vw, 92px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: 24px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 span { color: var(--accent); }
+
+  .hero-sub {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 560px;
+    animation: fadeUp 0.6s 0.2s ease both;
+    margin-bottom: 48px;
+  }
+
+  .hero-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .hero-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    background: var(--surface);
+  }
+
+  .hero-nav a:hover { border-color: var(--accent); color: var(--accent); background: rgba(217,127,58,0.08); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── LAYOUT ─── */
+  .container { max-width: 900px; margin: 0 auto; padding: 0 24px; }
+
+  section { padding: 80px 0; border-top: 1px solid var(--border); }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+
+  .section-desc {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 600px;
+    margin-bottom: 48px;
+  }
+
+  /* ─── BENEFITS GRID ─── */
+  .benefits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .benefit-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .benefit-card:hover { border-color: rgba(217,127,58,0.35); transform: translateY(-2px); }
+
+  .benefit-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .benefit-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .benefit-card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  /* ─── COMPARE TABLE ─── */
+  .compare-wrap { overflow-x: auto; }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .compare-table th {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+    padding: 14px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-table th:first-child { border-radius: 10px 0 0 0; }
+  .compare-table th:last-child { border-radius: 0 10px 0 0; }
+
+  .compare-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .compare-table td:first-child { color: var(--text); font-weight: 500; }
+
+  .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .check { color: var(--green); font-size: 16px; }
+  .cross { color: var(--red); font-size: 16px; }
+
+  /* ─── INSTALL TABS ─── */
+  .tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+
+  .tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    transition: all 0.2s;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .tab-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.15); }
+  .tab-btn.active[data-os="windows"] { background: rgba(79,163,255,0.12); border-color: var(--win); color: var(--win); }
+  .tab-btn.active[data-os="mac"]     { background: rgba(192,160,96,0.12); border-color: var(--mac); color: var(--mac); }
+  .tab-btn.active[data-os="linux"]   { background: rgba(229,106,58,0.12); border-color: var(--linux); color: var(--linux); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeUp 0.3s ease both; }
+
+  /* ─── STEPS ─── */
+  .steps { display: flex; flex-direction: column; gap: 20px; }
+
+  .step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .step-num.win  { background: rgba(79,163,255,0.15);  color: var(--win);   border: 1px solid rgba(79,163,255,0.3); }
+  .step-num.mac  { background: rgba(192,160,96,0.15);  color: var(--mac);   border: 1px solid rgba(192,160,96,0.3); }
+  .step-num.lnx  { background: rgba(229,106,58,0.15);  color: var(--linux); border: 1px solid rgba(229,106,58,0.3); }
+
+  .step-body h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .step-body p { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+
+  /* ─── CODE BLOCKS ─── */
+  .code-block {
+    background: #0a0a10;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 8px 0;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .copy-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    transition: all 0.2s;
+  }
+
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .copy-btn.copied { color: var(--green); border-color: var(--green); }
+
+  pre {
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #c8c4e8;
+  }
+
+  .c-comment { color: #5a5870; }
+  .c-cmd     { color: #d97f3a; }
+  .c-str     { color: #3aafbb; }
+  .c-flag    { color: #7c6dfa; }
+
+  /* ─── NOTE / WARN ─── */
+  .note, .warn {
+    display: flex;
+    gap: 12px;
+    padding: 16px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    margin: 16px 0;
+    line-height: 1.6;
+  }
+
+  .note { background: rgba(58,175,187,0.08); border: 1px solid rgba(58,175,187,0.2); color: #9ee8f0; }
+  .warn { background: rgba(217,127,58,0.08); border: 1px solid rgba(217,127,58,0.2); color: #f0c090; }
+
+  .note-icon, .warn-icon { flex-shrink: 0; font-size: 18px; line-height: 1; }
+
+  /* ─── USAGE COMMANDS ─── */
+  .commands-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 16px;
+  }
+
+  .cmd-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .cmd-card:hover { border-color: rgba(124,109,250,0.3); }
+
+  .cmd-card-header {
+    padding: 14px 18px 0;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cmd-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    background: rgba(124,109,250,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(124,109,250,0.2);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .cmd-card p { padding: 6px 18px 14px; font-size: 13px; color: var(--muted); }
+  .cmd-card pre { padding: 12px 16px; margin: 0; background: rgba(0,0,0,0.3); border-top: 1px solid var(--border); }
+
+  /* ─── TEAM INFO ─── */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+  }
+
+  .team-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .team-card .price {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .team-card .price-label { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+
+  .team-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .feature-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .feature-list li { display: flex; gap: 8px; font-size: 13px; color: var(--muted); align-items: flex-start; }
+  .feature-list li::before { content: '→'; color: var(--accent); flex-shrink: 0; font-weight: 600; }
+
+  .highlight-card {
+    border-color: rgba(217,127,58,0.3);
+    background: linear-gradient(135deg, rgba(217,127,58,0.06) 0%, var(--surface) 50%);
+  }
+
+  /* ─── FOOTER ─── */
+  footer {
+    text-align: center;
+    padding: 60px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+
+  @media (max-width: 600px) {
+    .commands-grid { grid-template-columns: 1fr; }
+    .step { flex-direction: column; gap: 8px; }
+  }
+
+  /* ─── VS CODE MOCKUPS ─── */
+  .vscode-window {
+    background: #1e1e2e;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  }
+
+  .vscode-titlebar {
+    background: #181825;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .vscode-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .vscode-dot.red    { background: #ff5f57; }
+  .vscode-dot.yellow { background: #ffbd2e; }
+  .vscode-dot.green  { background: #28c840; }
+
+  .vscode-title {
+    flex: 1;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .vscode-body {
+    display: flex;
+    height: 380px;
+  }
+
+  .vscode-sidebar {
+    width: 48px;
+    background: #181825;
+    border-right: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 0;
+    gap: 16px;
+  }
+
+  .vscode-sidebar-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .vscode-sidebar-icon.active {
+    background: rgba(217,127,58,0.2);
+    color: var(--accent);
+  }
+
+  .vscode-filetree {
+    width: 180px;
+    background: #1a1a2e;
+    border-right: 1px solid rgba(255,255,255,0.05);
+    padding: 10px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    overflow: hidden;
+  }
+
+  .vscode-filetree-header {
+    padding: 4px 12px 8px;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .vscode-file {
+    padding: 3px 12px 3px 20px;
+    color: #9a9abf;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .vscode-file:hover { background: rgba(255,255,255,0.04); }
+  .vscode-file.active { background: rgba(217,127,58,0.1); color: var(--accent); }
+  .vscode-file .fi { font-size: 12px; }
+
+  .vscode-folder {
+    padding: 3px 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .vscode-editor {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .vscode-tabs {
+    display: flex;
+    background: #181825;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .vscode-tab {
+    padding: 7px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    border-right: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .vscode-tab.active {
+    background: #1e1e2e;
+    color: var(--text);
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .vscode-code {
+    flex: 1;
+    padding: 14px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.75;
+    overflow: hidden;
+    color: #cdd6f4;
+  }
+
+  .vscode-panel {
+    width: 300px;
+    background: #13131f;
+    border-left: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .vscode-panel-header {
+    padding: 10px 14px;
+    background: #181825;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .vscode-chat {
+    flex: 1;
+    padding: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .chat-bubble {
+    max-width: 90%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .chat-bubble.user {
+    background: rgba(217,127,58,0.15);
+    border: 1px solid rgba(217,127,58,0.2);
+    color: #f0c090;
+    align-self: flex-end;
+  }
+
+  .chat-bubble.claude {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    color: #cdd6f4;
+    align-self: flex-start;
+  }
+
+  .chat-bubble.claude code {
+    background: rgba(124,109,250,0.15);
+    color: var(--accent2);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 11px;
+  }
+
+  .diff-add { color: #a6e3a1; background: rgba(166,227,161,0.08); }
+  .diff-rem { color: #f38ba8; background: rgba(243,139,168,0.08); }
+  .diff-ctx { color: #6c7086; }
+
+  .vscode-input-bar {
+    padding: 10px 14px;
+    background: #181825;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .vscode-input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .vscode-send {
+    background: var(--accent);
+    border: none;
+    color: #fff;
+    border-radius: 6px;
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .screen-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .screen-label::before { content: '//'; color: var(--accent); }
+
+  .screens-stack { display: flex; flex-direction: column; gap: 40px; }
+
+  .at-mention { color: var(--accent2); }
+  .kw { color: #cba6f7; }
+  .fn { color: #89b4fa; }
+  .str { color: #a6e3a1; }
+  .num { color: #fab387; }
+  .cm { color: #45475a; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<div class="hero">
+  <div class="hero-badge">Guia de migração · Cursor → Claude Code</div>
+  <h1>Bem-vindo ao<br><span>Claude Code</span></h1>
+  <p class="hero-sub">Tudo que o time de dev precisa para instalar, configurar e usar o Claude Code com a assinatura Team.</p>
+  <nav class="hero-nav">
+    <a href="#beneficios">✦ Benefícios</a>
+    <a href="#vs-cursor">⇄ Cursor vs Claude</a>
+    <a href="#instalacao">⬇ Instalação</a>
+    <a href="#uso">▷ Como usar</a>
+    <a href="#vscode">⬡ VS Code</a>
+    <a href="#team">◈ Plano Team</a>
+  </nav>
+</div>
+
+<!-- ═══════════════ BENEFÍCIOS ═══════════════ -->
+<section id="beneficios">
+  <div class="container">
+    <p class="section-label">// por que mudar</p>
+    <h2 class="section-title">Benefícios do Claude Code</h2>
+    <p class="section-desc">O Claude Code vai além do autocomplete — ele age como um agente de engenharia direto no seu terminal.</p>
+
+    <div class="benefits-grid">
+      <div class="benefit-card">
+        <span class="benefit-icon">🧠</span>
+        <h3>Contexto de 1M de tokens</h3>
+        <p>Lê e compreende repositórios inteiros sem chunking ou perda de raciocínio — ideal para bases de código grandes.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">⚡</span>
+        <h3>Agente no terminal</h3>
+        <p>Edita arquivos, roda testes, faz commits e executa comandos shell diretamente — sem sair do contexto de trabalho.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">🔌</span>
+        <h3>Suporte a MCP</h3>
+        <p>Conecte ao banco de dados, Slack, Jira, GitHub e outras ferramentas via Model Context Protocol.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">🔄</span>
+        <h3>Atualizações automáticas</h3>
+        <p>O instalador nativo atualiza o Claude Code em segundo plano sem precisar rodar nada manualmente.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">🛡️</span>
+        <h3>Revisão de cada mudança</h3>
+        <p>Cada edição de arquivo precisa de aprovação sua. Você mantém controle total sobre o que é aplicado.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">🏢</span>
+        <h3>Gestão centralizada (Team)</h3>
+        <p>SSO, SCIM, políticas de uso, visibilidade de consumo e billing unificado para o time inteiro.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">📁</span>
+        <h3>CLAUDE.md por projeto</h3>
+        <p>Documente convenções, stack e regras do projeto — o Claude lê isso a cada sessão automaticamente.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">🌐</span>
+        <h3>Multi-plataforma</h3>
+        <p>Windows (nativo + WSL), macOS e Linux com um único instalador sem dependências adicionais.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ COMPARAÇÃO ═══════════════ -->
+<section id="vs-cursor">
+  <div class="container">
+    <p class="section-label">// comparação</p>
+    <h2 class="section-title">Cursor vs Claude Code</h2>
+    <p class="section-desc">Principais diferenças para guiar a transição do time.</p>
+
+    <div class="compare-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Recurso</th>
+            <th>Cursor</th>
+            <th>Claude Code</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Interface</td><td>IDE/Editor visual</td><td>Terminal (CLI)</td></tr>
+          <tr><td>Edição de arquivos</td><td class="check">✔ inline no editor</td><td class="check">✔ com aprovação por diff</td></tr>
+          <tr><td>Execução de comandos</td><td class="cross">✘ limitado</td><td class="check">✔ shell, git, testes</td></tr>
+          <tr><td>Contexto máximo</td><td>~200k tokens</td><td class="check">1M tokens (Team/Max)</td></tr>
+          <tr><td>Suporte a MCP</td><td class="cross">✘</td><td class="check">✔ nativo</td></tr>
+          <tr><td>Integração com qualquer editor</td><td class="cross">✘ só Cursor/VSCode</td><td class="check">✔ qualquer editor + terminal</td></tr>
+          <tr><td>Gestão de equipe</td><td>Limitada</td><td class="check">✔ SSO, SCIM, políticas</td></tr>
+          <tr><td>Billing centralizado</td><td>Por usuário</td><td class="check">✔ pool de time</td></tr>
+          <tr><td>Atualização automática</td><td class="cross">✘</td><td class="check">✔ background</td></tr>
+          <tr><td>CLAUDE.md por projeto</td><td class="cross">✘</td><td class="check">✔</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="note" style="margin-top: 24px;">
+      <span class="note-icon">💡</span>
+      <span>Claude Code não substitui seu editor favorito — ele complementa. Continue usando VSCode, Zed, Neovim ou qualquer IDE. O Claude Code trabalha em paralelo no terminal.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ INSTALAÇÃO ═══════════════ -->
+<section id="instalacao">
+  <div class="container">
+    <p class="section-label">// instalação</p>
+    <h2 class="section-title">Instalando o Claude Code</h2>
+    <p class="section-desc">Escolha seu sistema operacional. O instalador nativo não requer Node.js.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-os="windows" onclick="showTab('windows')">🪟 Windows</button>
+      <button class="tab-btn" data-os="mac" onclick="showTab('mac')">🍎 macOS</button>
+      <button class="tab-btn" data-os="linux" onclick="showTab('linux')">🐧 Linux</button>
+    </div>
+
+    <!-- WINDOWS -->
+    <div class="tab-panel active" id="tab-windows">
+      <div class="warn">
+        <span class="warn-icon">⚠</span>
+        <span>No Windows você tem duas opções: <strong>instalador nativo</strong> (recomendado para .NET/PowerShell) ou <strong>WSL2</strong> (recomendado para Node.js, Python, Docker e deploys Linux).</span>
+      </div>
+
+      <h4 style="font-family:'Syne',sans-serif; margin:28px 0 16px; font-size:16px;">Opção 1 — Instalador Nativo (PowerShell)</h4>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num win">1</div>
+          <div class="step-body">
+            <h4>Instale o Git for Windows</h4>
+            <p>Necessário para integração com git no terminal. Baixe em <strong>git-scm.com/downloads/win</strong> e instale com as opções padrão.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num win">2</div>
+          <div class="step-body">
+            <h4>Execute o instalador (PowerShell)</h4>
+            <p>Abra o PowerShell (não precisa ser como Administrador) e rode:</p>
+            <div class="code-block">
+              <div class="code-header"><span>PowerShell</span><button class="copy-btn" onclick="copyCode(this)">copiar</button></div>
+              <pre><span class="c-cmd">irm</span> <span class="c-str">https://claude.ai/install.ps1</span> <span class="c-flag">|</span> <span class="c-cmd">iex</span></pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num win">3</div>
+          <div class="step-body">
+            <h4>Reinicie o terminal e verifique</h4>
+            <div class="code-block">
+              <div class="code-header"><span>PowerShell</span><button class="copy-btn" onclick="copyCode(this)">copiar</button></div>
+              <pre><span class="c-cmd">claude</span> <span class="c-flag">--version</span>
+<span class="c-cmd">claude</span> <span class="c-flag">doctor</span>   <span class="c-comment"># diagnóstico completo</span></pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num win">4</div>
+          <div class="step-body">
+            <h4>Autentique com a conta do time</h4>
+            <div class="code-block">
+              <div class="code-header"><span>PowerShell</span><button class="copy-btn" onclick="copyCode(this)">copiar</button></div>
+              <pre><span class="c-cmd">claude</span>   <span class="c-comment"># abre o browser para login com a conta Team</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h4 style="font-family:'Syne',sans-serif; margin:32px 0 16px; font-size:16px;">Opção 2 — WSL2 (recomendado para devs backend/fullstack)</h4>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num win">1</div>
+          <div class="step-body">
+            <h4>Instale o WSL2 com Ubuntu</h4>
+            <div class="code-block">
+              <div class="code-header"><span>PowerShell (Admin)</span><button class="copy-btn" onclick="copyCode(this)">copiar</button></div>
+              <pre><span class="c-cmd">wsl</span> <span class="c-flag">--install</span> <span class="c-flag">-d</span> Ubuntu
+<span class="c-comment"># Reinicie o PC quando solicitado</span></pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num win">2</div>
+          <div class="step-body">
+            <h4>Dentro do terminal Ubuntu, instale o Claude Code</h4>
+            <div class="code-block">
+              <div class="code-header"><span>WSL / Ubuntu</span><button class="copy-btn" onclick="copyCode(this)">copiar</button></div>
+              <pre><span class="c-cmd">curl</span> <span class="c-flag">-fsSL</span> <span class="c-str">https://claude.ai/install.sh</span> <span class="c-flag">|</span> bash
+<span class="c-cmd">claude</span> <span class="c-flag">--version</span></pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num win">3</div>
+          <div class="step-body">
+            <h4>(Opcional) Integre com VSCode</h4>
+            <p>Instale a extensão <strong>WSL</strong> no VSCode. Depois abra o projeto pelo terminal Ubuntu:</p>
+            <div class="code-block">
+              <div class="code-header"><span>WSL</span><button class="copy-btn" onclick="copyCode(this)">copiar</button></div>
+              <pre><span class="c-cmd">code</span> .   <span class="c-comment"># abre o VSCode conectado ao WSL</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAC -->
+    <div class="tab-panel" id="tab-mac">
+      <div class="steps">
+        <div class="step">
+          <div class="step-num mac">1</div>
+          <div class="step-body">
+            <h4>Instalador oficial (recomendado)</h4>
+            <p>Rode no Terminal (zsh ou bash):</p>
+            <div class="code-block">
+              <div class="code-header"><span>Terminal</span><button class="copy-btn" onclick="copyCode(this)">copiar</button></div>
+              <pre><span class="c-cmd">curl</span> <span class="c-flag">-fsSL</span> <span class="c-str">https://claude.ai/install.sh</span> <span class="c-flag">|</span> sh</pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num mac">2</div>
+          <div class="step-body">
+            <h4>Alternativa via Homebrew</h4>
+            <p>Se preferir gerenciar via Homebrew (não tem auto-update — rode <code>brew upgrade claude-code</code> para atualizar manualmente):</p>
+            <div class="code-block">
+              <div class="code-header"><span>Terminal</span><button class="copy-btn" onclick="copyCode(this)">copiar</button></div>
+              <pre><span class="c-cmd">brew</span> install <span class="c-flag">--cask</span> claude-code</pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num mac">3</div>
+          <div class="step-body">
+            <h4>Verifique a instalação</h4>
+            <div class="code-block">
+              <div class="code-header"><span>Terminal</span><button class="copy-btn" onclick="copyCode(this)">copiar</button></div>
+              <pre><span class="c-cmd">claude</span> <span class="c-flag">--version</span>
+<span class="c-cmd">claude</span> <span class="c-flag">doctor</span></pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num mac">4</div>
+          <div class="step-body">
+            <h4>Autentique</h4>
+            <div class="code-block">
+              <div class="code-header"><span>Terminal</span><button class="copy-btn" onclick="copyCode(this)">copiar</button></div>
+              <pre><span class="c-cmd">claude</span>   <span class="c-comment"># browser abre automaticamente — login com conta Team</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="note" style="margin-top: 16px;">
+        <span class="note-icon">ℹ</span>
+        <span>O binário é assinado pela Anthropic PBC e notarizado pela Apple. Você pode verificar com <code>codesign --verify --verbose ./claude</code>.</span>
+      </div>
+    </div>
+
+    <!-- LINUX -->
+    <div class="tab-panel" id="tab-linux">
+      <div class="steps">
+        <div class="step">
+          <div class="step-num lnx">1</div>
+          <div class="step-body">
+            <h4>Instalador oficial (todas as distros)</h4>
+            <div class="code-block">
+              <div class="code-header"><span>Terminal</span><button class="copy-btn" onclick="copyCode(this)">copiar</button></div>
+              <pre><span class="c-cmd">curl</span> <span class="c-flag">-fsSL</span> <span class="c-str">https://claude.ai/install.sh</span> <span class="c-flag">|</span> bash
+<span class="c-cmd">claude</span> <span class="c-flag">--version</span></pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num lnx">2</div>
+          <div class="step-body">
+            <h4>Via gerenciador de pacotes (Debian/Ubuntu)</h4>
+            <p>Adicione o repositório da Anthropic e instale via apt:</p>
+            <div class="code-block">
+              <div class="code-header"><span>apt</span><button class="copy-btn" onclick="copyCode(this)">copiar</button></div>
+              <pre><span class="c-comment"># Siga as instruções em docs.claude.com para adicionar o repo</span>
+<span class="c-cmd">sudo apt</span> install claude-code</pre>
+            </div>
+            <p>Fedora/RHEL: <code>sudo dnf install claude-code</code> &nbsp;|&nbsp; Alpine: <code>apk add claude-code</code></p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num lnx">3</div>
+          <div class="step-body">
+            <h4>Se o PATH não encontrar o claude</h4>
+            <div class="code-block">
+              <div class="code-header"><span>bash / zsh</span><button class="copy-btn" onclick="copyCode(this)">copiar</button></div>
+              <pre><span class="c-cmd">echo</span> <span class="c-str">'export PATH="$HOME/.local/bin:$PATH"'</span> >> ~/.bashrc
+<span class="c-cmd">source</span> ~/.bashrc
+<span class="c-comment"># Para zsh substitua .bashrc por .zshrc</span></pre>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num lnx">4</div>
+          <div class="step-body">
+            <h4>Autentique</h4>
+            <div class="code-block">
+              <div class="code-header"><span>Terminal</span><button class="copy-btn" onclick="copyCode(this)">copiar</button></div>
+              <pre><span class="c-cmd">claude</span>   <span class="c-comment"># login via browser ou ANTHROPIC_API_KEY</span></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="note" style="margin-top: 16px;">
+        <span class="note-icon">ℹ</span>
+        <span>Ubuntu 20.04+ e a maioria das distros modernas com glibc 2.31+ são suportadas. Detecta x86_64 e ARM64 automaticamente.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ COMO USAR ═══════════════ -->
+<section id="uso">
+  <div class="container">
+    <p class="section-label">// workflow</p>
+    <h2 class="section-title">Como usar o Claude Code</h2>
+    <p class="section-desc">Comandos essenciais e práticas recomendadas para o dia a dia.</p>
+
+    <h3 style="font-family:'Syne',sans-serif; font-size:18px; margin-bottom:20px;">Comandos principais</h3>
+    <div class="commands-grid">
+
+      <div class="cmd-card">
+        <div class="cmd-card-header">Iniciar sessão <span class="cmd-tag">básico</span></div>
+        <p>Entre na pasta do projeto e inicie. O Claude lê a estrutura automaticamente.</p>
+        <pre><span class="c-cmd">cd</span> meu-projeto
+<span class="c-cmd">claude</span></pre>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-card-header">Modo de modelo <span class="cmd-tag">performance</span></div>
+        <p>Escolha o modelo conforme a complexidade da tarefa.</p>
+        <pre><span class="c-cmd">claude</span> <span class="c-flag">--model</span> claude-sonnet-4-6
+<span class="c-cmd">claude</span> <span class="c-flag">--model</span> claude-opus-4-6</pre>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-card-header">Diagnóstico <span class="cmd-tag">debug</span></div>
+        <p>Sempre rode após instalar ou quando algo parecer errado.</p>
+        <pre><span class="c-cmd">claude</span> <span class="c-flag">doctor</span></pre>
+      </div>
+
+      <div class="cmd-card">
+        <div class="cmd-card-header">Verificar versão <span class="cmd-tag">util</span></div>
+        <p>Confirme que está na versão mais recente.</p>
+        <pre><span class="c-cmd">claude</span> <span class="c-flag">--version</span>
+<span class="c-cmd">claude</span> <span class="c-flag">--help</span></pre>
+      </div>
+
+    </div>
+
+    <h3 style="font-family:'Syne',sans-serif; font-size:18px; margin:40px 0 16px;">O que é o CLAUDE.md?</h3>
+
+    <div class="benefits-grid" style="margin-top:0; margin-bottom: 20px;">
+      <div class="benefit-card">
+        <span class="benefit-icon">📋</span>
+        <h3>Memória persistente do projeto</h3>
+        <p>É um arquivo Markdown na raiz do repositório que o Claude lê automaticamente no início de cada sessão — funciona como um briefing permanente.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">🧭</span>
+        <h3>Contexto sem repetição</h3>
+        <p>Você não precisa reexplicar a stack, as convenções ou as regras do projeto a cada conversa. O CLAUDE.md faz isso por você.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">🤝</span>
+        <h3>Padrão compartilhado</h3>
+        <p>Como fica versionado no repositório, todos do time garantem que o Claude opere com as mesmas diretrizes — sem divergências entre sessões de devs diferentes.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <span class="note-icon">💡</span>
+      <span>Nosso projeto já tem um <code>CLAUDE.md</code> configurado na raiz do repositório. Basta clonar e começar — o Claude já saberá o contexto do projeto ao iniciar a sessão.</span>
+    </div>
+
+    <h3 style="font-family:'Syne',sans-serif; font-size:18px; margin:40px 0 16px;">Boas práticas para o time</h3>
+    <div class="benefits-grid" style="margin-top:0;">
+      <div class="benefit-card">
+        <span class="benefit-icon">🎯</span>
+        <h3>Seja específico</h3>
+        <p>Em vez de "melhore isso", diga "adicione validação de email na função X do arquivo Y, usando Zod".</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">🔍</span>
+        <h3>Oriente o contexto</h3>
+        <p>No início de sessões complexas: "Estamos trabalhando no módulo de pagamento. O objetivo é [X]."</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">✅</span>
+        <h3>Testes primeiro</h3>
+        <p>Peça para o Claude escrever os testes antes da implementação. Isso força a especificação clara.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">🔁</span>
+        <h3>Loop curto</h3>
+        <p>Edite → teste → commit. Não acumule 10 mudanças sem revisar. O Claude propõe, você aprova.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ VS CODE ═══════════════ -->
+<section id="vscode">
+  <div class="container">
+    <p class="section-label">// extensão</p>
+    <h2 class="section-title">Claude Code no VS Code</h2>
+    <p class="section-desc">A extensão oficial traz o Claude Code direto para dentro do editor — sem sair do contexto de trabalho, com diffs inline e painel de chat integrado.</p>
+
+    <!-- INSTALAÇÃO -->
+    <h3 style="font-family:'Syne',sans-serif; font-size:18px; margin-bottom:20px;">Como instalar</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num mac" style="background:rgba(124,109,250,0.15);color:var(--accent2);border-color:rgba(124,109,250,0.3);">1</div>
+        <div class="step-body">
+          <h4>Abra o painel de Extensões</h4>
+          <p>Use o atalho ou vá pelo menu lateral:</p>
+          <div class="code-block">
+            <div class="code-header"><span>VS Code</span></div>
+            <pre><span class="c-comment"># Mac</span>       <span class="c-cmd">Cmd</span> + <span class="c-flag">Shift</span> + <span class="c-str">X</span>
+<span class="c-comment"># Windows/Linux</span> <span class="c-cmd">Ctrl</span> + <span class="c-flag">Shift</span> + <span class="c-str">X</span></pre>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num mac" style="background:rgba(124,109,250,0.15);color:var(--accent2);border-color:rgba(124,109,250,0.3);">2</div>
+        <div class="step-body">
+          <h4>Busque e instale a extensão oficial</h4>
+          <p>Pesquise por <strong>"Claude Code"</strong> e instale a extensão da <strong>Anthropic</strong> (publisher verificado). Funciona também no Cursor, Windsurf e Kiro.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num mac" style="background:rgba(124,109,250,0.15);color:var(--accent2);border-color:rgba(124,109,250,0.3);">3</div>
+        <div class="step-body">
+          <h4>Faça login na primeira abertura</h4>
+          <p>Clique no ícone <strong>⚡</strong> (spark) na sidebar. Na primeira vez, uma tela de login abre no browser — use a mesma conta do plano Team.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num mac" style="background:rgba(124,109,250,0.15);color:var(--accent2);border-color:rgba(124,109,250,0.3);">4</div>
+        <div class="step-body">
+          <h4>Pronto — recarregue a janela se a extensão não aparecer</h4>
+          <div class="code-block">
+            <div class="code-header"><span>Command Palette</span><button class="copy-btn" onclick="copyCode(this)">copiar</button></div>
+            <pre><span class="c-cmd">Cmd/Ctrl</span> + <span class="c-flag">Shift</span> + <span class="c-str">P</span>  →  <span class="c-str">Developer: Reload Window</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note" style="margin: 28px 0 48px;">
+      <span class="note-icon">💡</span>
+      <span>Se o Claude Code CLI já estiver instalado, a extensão é detectada automaticamente — não precisa de configuração adicional. O CLI e a extensão compartilham o mesmo login.</span>
+    </div>
+
+    <!-- RECURSOS -->
+    <h3 style="font-family:'Syne',sans-serif; font-size:18px; margin-bottom:20px;">O que a extensão oferece</h3>
+    <div class="benefits-grid" style="margin-bottom:48px;">
+      <div class="benefit-card">
+        <span class="benefit-icon">🔀</span>
+        <h3>Diffs inline</h3>
+        <p>Veja exatamente o que o Claude quer alterar diretamente no editor, com realce de adições e remoções antes de aceitar.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">📎</span>
+        <h3>@-mention de arquivos</h3>
+        <p>Referencie arquivos e até linhas específicas do código direto no chat com <code>@arquivo.ts:42</code>.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">📋</span>
+        <h3>Modo Plan</h3>
+        <p>Revise e edite o plano de ação do Claude antes de ele aplicar qualquer mudança — ideal para refatorações grandes.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">↩️</span>
+        <h3>Checkpoints / Rewind</h3>
+        <p>O estado do código é salvo antes de cada mudança. Pressione <code>Esc</code> duas vezes ou use <code>/rewind</code> para voltar.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">🗂</span>
+        <h3>Múltiplas conversas</h3>
+        <p>Abra várias sessões em abas ou janelas separadas — útil para trabalhar em features paralelas ou microserviços.</p>
+      </div>
+      <div class="benefit-card">
+        <span class="benefit-icon">⚡</span>
+        <h3>Auto-accept</h3>
+        <p>Ative o modo automático para deixar o Claude aplicar mudanças sem interrupção — ideal para tarefas repetitivas e confiáveis.</p>
+      </div>
+    </div>
+
+    <!-- MOCKUPS -->
+    <h3 style="font-family:'Syne',sans-serif; font-size:18px; margin-bottom:32px;">Exemplos de tela</h3>
+    <div class="screens-stack">
+
+      <!-- ══ TELA 1: Terminal Claude Code — sessão ativa ══ -->
+      <div>
+        <div class="screen-label">Claude Code no terminal — sessão ativa</div>
+        <div class="vscode-window">
+          <div class="vscode-titlebar">
+            <div class="vscode-dot red"></div><div class="vscode-dot yellow"></div><div class="vscode-dot green"></div>
+            <div class="vscode-title">Terminal — meu-projeto</div>
+          </div>
+          <div style="background:#0d0d14; padding:20px 24px; font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.8; min-height:380px; overflow:hidden;">
+
+            <div style="color:#5a5870; margin-bottom:6px;">╭─ <span style="color:#7c6dfa;">~/meu-projeto</span> <span style="color:#3aafbb;">(main)</span></div>
+            <div style="margin-bottom:16px; color:#5a5870;">╰─ <span style="color:#e8e6f0;">$ claude</span></div>
+
+            <div style="border:1px solid rgba(217,127,58,0.3); border-radius:8px; padding:14px 18px; margin-bottom:16px; background:rgba(217,127,58,0.04);">
+              <div style="color:#d97f3a; font-weight:600; margin-bottom:6px;">✻ Claude Code <span style="color:#5a5870; font-weight:400;">(claude-sonnet-4-6)</span></div>
+              <div style="color:#7a7890; font-size:11.5px;">Sessão iniciada · ~/meu-projeto · 47 arquivos indexados</div>
+            </div>
+
+            <div style="color:#7a7890; margin-bottom:4px;">Você:</div>
+            <div style="color:#e8e6f0; margin-bottom:14px; padding-left:12px; border-left:2px solid rgba(217,127,58,0.4);">Analise o módulo de autenticação e me diga onde pode haver vulnerabilidades</div>
+
+            <div style="color:#d97f3a; margin-bottom:8px;">● Claude <span style="color:#5a5870; font-size:11px;">(analisando...)</span></div>
+            <div style="color:#7a7890; font-size:11.5px; padding-left:12px; margin-bottom:4px;">→ Lendo src/modules/auth/auth.service.ts...</div>
+            <div style="color:#7a7890; font-size:11.5px; padding-left:12px; margin-bottom:4px;">→ Lendo src/modules/auth/auth.controller.ts...</div>
+            <div style="color:#7a7890; font-size:11.5px; padding-left:12px; margin-bottom:12px;">→ Lendo src/shared/guards/jwt.guard.ts...</div>
+
+            <div style="color:#c8c4e8; padding-left:12px; margin-bottom:6px;">Encontrei <span style="color:#f0a060;">3 pontos de atenção</span>:</div>
+            <div style="padding-left:20px; color:#9a98b8; font-size:12px; line-height:2;">
+              <div><span style="color:#f55; font-weight:600;">1.</span> Senha comparada com <span style="color:#3aafbb;">==</span> em vez de <span style="color:#3aafbb;">bcrypt.compare()</span> — timing attack possível</div>
+              <div><span style="color:#f0a060; font-weight:600;">2.</span> JWT sem expiração definida em <span style="color:#3aafbb;">jwt.guard.ts:14</span></div>
+              <div><span style="color:#f0a060; font-weight:600;">3.</span> Rota <span style="color:#3aafbb;">/auth/me</span> sem rate limiting</div>
+            </div>
+
+            <div style="margin-top:16px; color:#5a5870;">Deseja que eu corrija esses problemas? <span style="color:#d97f3a;">[s/n]</span> _</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ TELA 2: Terminal — permissão de escrita ══ -->
+      <div>
+        <div class="screen-label">Claude Code pedindo permissão antes de editar arquivo</div>
+        <div class="vscode-window">
+          <div class="vscode-titlebar">
+            <div class="vscode-dot red"></div><div class="vscode-dot yellow"></div><div class="vscode-dot green"></div>
+            <div class="vscode-title">Terminal — meu-projeto</div>
+          </div>
+          <div style="background:#0d0d14; padding:20px 24px; font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.8; min-height:380px;">
+
+            <div style="color:#d97f3a; margin-bottom:12px;">● Claude <span style="color:#5a5870; font-size:11px;">(executando plano)</span></div>
+
+            <div style="color:#7a7890; margin-bottom:4px; font-size:11.5px;">→ Criando src/modules/auth/jwt.service.ts... <span style="color:#3ac97a;">✓</span></div>
+            <div style="color:#7a7890; margin-bottom:16px; font-size:11.5px;">→ Criando src/modules/auth/jwt.strategy.ts... <span style="color:#3ac97a;">✓</span></div>
+
+            <div style="border:1px solid rgba(217,127,58,0.5); border-radius:8px; padding:16px 18px; background:rgba(217,127,58,0.06);">
+              <div style="color:#d97f3a; font-weight:600; margin-bottom:10px; font-size:13px;">? Permissão necessária</div>
+              <div style="color:#c8c4e8; margin-bottom:8px;">Claude quer editar o arquivo:</div>
+              <div style="color:#3aafbb; margin-bottom:12px; padding:6px 10px; background:rgba(58,175,187,0.08); border-radius:4px; font-size:12px;">src/modules/auth/auth.service.ts</div>
+              <div style="color:#9a98b8; font-size:11.5px; margin-bottom:14px;">Mudanças: remover comparação insegura de senha, injetar JwtService, usar bcrypt.compare()</div>
+              <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                <span style="color:#0d0d14; background:#3ac97a; padding:4px 14px; border-radius:4px; font-size:12px; cursor:pointer;">y · aceitar</span>
+                <span style="color:#0d0d14; background:#f0a060; padding:4px 14px; border-radius:4px; font-size:12px; cursor:pointer;">a · aceitar sempre</span>
+                <span style="color:#f38ba8; border:1px solid rgba(243,139,168,0.3); padding:4px 14px; border-radius:4px; font-size:12px; cursor:pointer;">n · rejeitar</span>
+                <span style="color:#7a7890; border:1px solid rgba(255,255,255,0.1); padding:4px 14px; border-radius:4px; font-size:12px; cursor:pointer;">d · ver diff</span>
+              </div>
+            </div>
+
+            <div style="color:#5a5870; margin-top:16px;">Aguardando resposta... _</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ TELA 3: Terminal — diff exibido no terminal ══ -->
+      <div>
+        <div class="screen-label">Diff exibido no terminal antes de aplicar</div>
+        <div class="vscode-window">
+          <div class="vscode-titlebar">
+            <div class="vscode-dot red"></div><div class="vscode-dot yellow"></div><div class="vscode-dot green"></div>
+            <div class="vscode-title">Terminal — diff · auth.service.ts</div>
+          </div>
+          <div style="background:#0d0d14; padding:20px 24px; font-family:'JetBrains Mono',monospace; font-size:12px; line-height:1.75; min-height:380px;">
+
+            <div style="color:#5a5870; margin-bottom:8px;">--- src/modules/auth/auth.service.ts (antes)</div>
+            <div style="color:#5a5870; margin-bottom:14px;">+++ src/modules/auth/auth.service.ts (depois)</div>
+
+            <div style="color:#5a5870;">@@ -1,5 +1,6 @@</div>
+            <div style="color:#9a98b8;"> import { Injectable } from '@nestjs/common';</div>
+            <div style="color:#9a98b8;"> import { JwtService } from '@nestjs/jwt';</div>
+            <div style="background:rgba(58,175,187,0.08); color:#3aafbb;">+ import * as bcrypt from 'bcrypt';</div>
+            <div style="color:#9a98b8;">&nbsp;</div>
+            <div style="color:#5a5870;">@@ -12,8 +13,14 @@</div>
+            <div style="color:#9a98b8;">&nbsp;  async login(email: string, password: string) {</div>
+            <div style="color:#9a98b8;">&nbsp;    const user = await this.usersService.findByEmail(email);</div>
+            <div style="color:#9a98b8;">&nbsp;    if (!user) throw new UnauthorizedException();</div>
+            <div style="background:rgba(243,139,168,0.08); color:#f38ba8;">-   if (user.password == password) {</div>
+            <div style="background:rgba(58,175,187,0.08); color:#3aafbb;">+   const valid = await bcrypt.compare(password, user.password);</div>
+            <div style="background:rgba(58,175,187,0.08); color:#3aafbb;">+   if (!valid) throw new UnauthorizedException();</div>
+            <div style="background:rgba(58,175,187,0.08); color:#3aafbb;">+   const payload = { sub: user.id, email: user.email };</div>
+            <div style="background:rgba(58,175,187,0.08); color:#3aafbb;">+   return {</div>
+            <div style="background:rgba(58,175,187,0.08); color:#3aafbb;">+     access_token: this.jwtService.sign(payload, { expiresIn: '1h' }),</div>
+            <div style="background:rgba(58,175,187,0.08); color:#3aafbb;">+   };</div>
+            <div style="color:#9a98b8;">&nbsp;  }</div>
+
+            <div style="margin-top:16px; border-top:1px solid rgba(255,255,255,0.06); padding-top:12px; color:#7a7890; font-size:11.5px;">
+              <span style="color:#3ac97a;">+6</span> linhas adicionadas &nbsp; <span style="color:#f38ba8;">-1</span> linha removida &nbsp;·&nbsp; Aplicar? <span style="color:#d97f3a;">[y/n/a/d]</span> _
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ TELA 4: VS Code — painel lateral + diff inline ══ -->
+      <div>
+        <div class="screen-label">VS Code — painel Claude Code + diff inline no editor</div>
+        <div class="vscode-window">
+          <div class="vscode-titlebar">
+            <div class="vscode-dot red"></div><div class="vscode-dot yellow"></div><div class="vscode-dot green"></div>
+            <div class="vscode-title">auth.service.ts — meu-projeto · VS Code</div>
+          </div>
+          <div class="vscode-body" style="height:420px;">
+            <!-- Activity bar -->
+            <div style="width:48px; background:#181825; border-right:1px solid rgba(255,255,255,0.05); display:flex; flex-direction:column; align-items:center; padding:10px 0; gap:2px;">
+              <div style="width:2px; height:32px; background:var(--accent); position:absolute; left:0; border-radius:0 2px 2px 0; margin-top:4px;"></div>
+              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--accent);background:rgba(217,127,58,0.12);border-radius:6px;position:relative;">⚡</div>
+              <div style="height:1px;width:28px;background:rgba(255,255,255,0.06);margin:8px 0;"></div>
+              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#5a5870;border-radius:6px;">🗂</div>
+              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#5a5870;border-radius:6px;">🔍</div>
+              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#5a5870;border-radius:6px;">🔧</div>
+            </div>
+            <!-- Editor -->
+            <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+              <div style="display:flex;background:#181825;border-bottom:1px solid rgba(255,255,255,0.05);">
+                <div style="padding:7px 16px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text);border-right:1px solid rgba(255,255,255,0.05);border-bottom:2px solid var(--accent);background:#1e1e2e;">auth.service.ts ●</div>
+                <div style="padding:7px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);border-right:1px solid rgba(255,255,255,0.05);">auth.dto.ts</div>
+              </div>
+              <div style="flex:1;padding:12px 4px 12px 0;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.7;overflow:hidden;display:flex;">
+                <!-- Line numbers -->
+                <div style="width:36px;text-align:right;color:#3a3850;padding-right:12px;user-select:none;font-size:11px;line-height:1.7;">
+                  <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div><div>9</div><div>10</div><div>11</div><div>12</div><div>13</div>
+                </div>
+                <!-- Code with diff -->
+                <div style="flex:1;overflow:hidden;">
+                  <div style="color:#cba6f7;">import</div>
+                  <div style="color:#cba6f7;">import</div>
+                  <div style="background:rgba(58,175,187,0.12);color:#3aafbb;padding:0 4px;">+ import * as bcrypt from <span style="color:#a6e3a1;">'bcrypt'</span>;</div>
+                  <div>&nbsp;</div>
+                  <div><span style="color:#cba6f7;">@Injectable</span><span style="color:#cdd6f4;">()</span></div>
+                  <div><span style="color:#cba6f7;">export class</span> <span style="color:#89b4fa;">AuthService</span> <span style="color:#cdd6f4;">{</span></div>
+                  <div>&nbsp; <span style="color:#cba6f7;">async</span> <span style="color:#89b4fa;">login</span><span style="color:#cdd6f4;">(email, password) {</span></div>
+                  <div style="background:rgba(243,139,168,0.1);color:#f38ba8;padding:0 4px;">-   if (user.password == password) {</div>
+                  <div style="background:rgba(58,175,187,0.12);color:#3aafbb;padding:0 4px;">+   const valid = await bcrypt.compare(password, user.password);</div>
+                  <div style="background:rgba(58,175,187,0.12);color:#3aafbb;padding:0 4px;">+   if (!valid) throw new UnauthorizedException();</div>
+                  <div style="background:rgba(58,175,187,0.12);color:#3aafbb;padding:0 4px;">+   return { access_token: this.jwtService.sign(payload) };</div>
+                  <div style="color:#cdd6f4;">&nbsp; }</div>
+                  <div style="color:#cdd6f4;">}</div>
+                </div>
+              </div>
+              <!-- Accept/Reject bar -->
+              <div style="background:#181825;border-top:1px solid rgba(255,255,255,0.05);padding:8px 16px;display:flex;align-items:center;gap:10px;font-family:'JetBrains Mono',monospace;font-size:11.5px;">
+                <span style="color:#7a7890;">Alterações do Claude:</span>
+                <span style="background:rgba(58,175,187,0.15);color:#3aafbb;border:1px solid rgba(58,175,187,0.3);padding:3px 12px;border-radius:4px;cursor:pointer;">✔ Aceitar</span>
+                <span style="background:rgba(243,139,168,0.1);color:#f38ba8;border:1px solid rgba(243,139,168,0.2);padding:3px 12px;border-radius:4px;cursor:pointer;">✘ Rejeitar</span>
+                <span style="color:#5a5870;margin-left:auto;">+3 / -1 linhas</span>
+              </div>
+            </div>
+            <!-- Claude panel -->
+            <div style="width:290px;background:#13131f;border-left:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;">
+              <div style="padding:10px 14px;background:#181825;border-bottom:1px solid rgba(255,255,255,0.05);font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--accent);display:flex;align-items:center;justify-content:space-between;">
+                <span>⚡ Claude Code</span>
+                <span style="font-size:9px;color:#5a5870;font-family:'JetBrains Mono',monospace;font-weight:400;">sonnet-4-6</span>
+              </div>
+              <div style="flex:1;padding:14px;display:flex;flex-direction:column;gap:10px;overflow:hidden;">
+                <div style="align-self:flex-end;max-width:88%;padding:8px 11px;border-radius:8px;font-size:11.5px;background:rgba(217,127,58,0.13);border:1px solid rgba(217,127,58,0.2);color:#f0c090;font-family:'JetBrains Mono',monospace;line-height:1.5;"><span style="color:#d97f3a;">@</span>auth.service.ts corrija a comparação insegura de senha</div>
+                <div style="align-self:flex-start;max-width:96%;padding:8px 11px;border-radius:8px;font-size:11.5px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:#cdd6f4;font-family:'JetBrains Mono',monospace;line-height:1.5;">
+                  Corrigi em <span style="color:#3aafbb;">auth.service.ts</span>:<br><br>
+                  <span style="color:#3ac97a;">✓</span> bcrypt.compare() no lugar de ==<br>
+                  <span style="color:#3ac97a;">✓</span> JWT com expiresIn: '1h'<br>
+                  <span style="color:#3ac97a;">✓</span> UnauthorizedException em falha<br><br>
+                  Revise o diff no editor ←
+                </div>
+              </div>
+              <div style="padding:10px 12px;background:#181825;border-top:1px solid rgba(255,255,255,0.05);display:flex;gap:8px;align-items:center;">
+                <div style="flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:6px;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#5a5870;">Digite ou use @arquivo...</div>
+                <button style="background:var(--accent);border:none;color:#fff;border-radius:6px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;">↑</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ TELA 5: VS Code — Modo Plan ══ -->
+      <div>
+        <div class="screen-label">VS Code — Modo Plan antes de uma refatoração grande</div>
+        <div class="vscode-window">
+          <div class="vscode-titlebar">
+            <div class="vscode-dot red"></div><div class="vscode-dot yellow"></div><div class="vscode-dot green"></div>
+            <div class="vscode-title">meu-projeto · Claude Code — Plan Mode</div>
+          </div>
+          <div class="vscode-body" style="height:400px;">
+            <div style="width:48px;background:#181825;border-right:1px solid rgba(255,255,255,0.05);display:flex;flex-direction:column;align-items:center;padding:10px 0;gap:2px;">
+              <div style="width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--accent);background:rgba(217,127,58,0.12);border-radius:6px;">⚡</div>
+            </div>
+            <div style="flex:1;background:#13131f;display:flex;flex-direction:column;">
+              <div style="padding:10px 16px;background:#181825;border-bottom:1px solid rgba(255,255,255,0.05);font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--accent);display:flex;align-items:center;justify-content:space-between;">
+                <span>⚡ Claude Code</span>
+                <span style="font-size:9px;background:rgba(124,109,250,0.18);color:#a09af0;padding:2px 10px;border-radius:4px;border:1px solid rgba(124,109,250,0.3);font-family:'JetBrains Mono',monospace;letter-spacing:0.08em;">PLAN MODE</span>
+              </div>
+              <div style="flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden;">
+                <div style="align-self:flex-end;max-width:80%;padding:9px 13px;border-radius:8px;font-size:12px;background:rgba(217,127,58,0.13);border:1px solid rgba(217,127,58,0.2);color:#f0c090;font-family:'JetBrains Mono',monospace;line-height:1.5;">Refatore o módulo auth para separar JWT em serviço próprio e adicionar refresh token</div>
+                <div style="align-self:flex-start;width:100%;padding:12px 14px;border-radius:8px;font-size:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);color:#cdd6f4;font-family:'JetBrains Mono',monospace;line-height:1.6;">
+                  <div style="color:#d97f3a;font-weight:600;margin-bottom:8px;">Plano — aguardando confirmação</div>
+                  <div style="color:#9a98b8;font-size:11px;margin-bottom:10px;">Vou fazer as seguintes alterações. Revise antes de confirmar:</div>
+                  <div style="margin-bottom:6px;"><span style="color:#3ac97a;">+ criar</span> &nbsp;<span style="color:#3aafbb;">src/modules/auth/jwt.service.ts</span></div>
+                  <div style="margin-bottom:6px;"><span style="color:#3ac97a;">+ criar</span> &nbsp;<span style="color:#3aafbb;">src/modules/auth/refresh-token.service.ts</span></div>
+                  <div style="margin-bottom:6px;"><span style="color:#3ac97a;">+ criar</span> &nbsp;<span style="color:#3aafbb;">src/modules/auth/dto/refresh.dto.ts</span></div>
+                  <div style="margin-bottom:6px;"><span style="color:#f0a060;">~ editar</span> <span style="color:#9a98b8;">auth.service.ts</span> — injetar JwtService, remover lógica JWT inline</div>
+                  <div style="margin-bottom:6px;"><span style="color:#f0a060;">~ editar</span> <span style="color:#9a98b8;">auth.module.ts</span> — registrar novos provedores</div>
+                  <div style="margin-bottom:6px;"><span style="color:#f0a060;">~ editar</span> <span style="color:#9a98b8;">auth.controller.ts</span> — adicionar rota POST /auth/refresh</div>
+                </div>
+              </div>
+              <div style="padding:10px 14px;display:flex;gap:8px;">
+                <button style="flex:1;padding:8px;background:rgba(217,127,58,0.18);border:1px solid rgba(217,127,58,0.35);color:var(--accent);border-radius:6px;font-size:12px;cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;">▶ Confirmar e executar</button>
+                <button style="padding:8px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:var(--muted);border-radius:6px;font-size:12px;cursor:pointer;font-family:'Syne',sans-serif;">Editar plano</button>
+              </div>
+              <div style="padding:10px 14px;background:#181825;border-top:1px solid rgba(255,255,255,0.05);display:flex;gap:8px;align-items:center;">
+                <div style="flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:6px;padding:6px 10px;font-family:'JetBrains Mono',monospace;font-size:11px;color:#5a5870;">Ajuste o plano ou confirme...</div>
+                <button style="background:var(--accent);border:none;color:#fff;border-radius:6px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;">↑</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /screens-stack -->
+
+    <div class="warn" style="margin-top: 32px;">
+      <span class="warn-icon">⚠</span>
+      <span>Se preferir a interface de terminal dentro do próprio VS Code, ative em <strong>Settings → Extensions → Claude Code → Use Terminal</strong>. Ambas as interfaces compartilham o mesmo login e histórico de sessão.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PLANO TEAM ═══════════════ -->
+<section id="team">
+  <div class="container">
+    <p class="section-label">// plano team</p>
+    <h2 class="section-title">O que o plano Team nos dá</h2>
+    <p class="section-desc">Com a assinatura Team, cada dev tem seu próprio acesso e o time ganha recursos de colaboração e gestão centralizada.</p>
+
+    <div class="team-grid">
+      <div class="team-card highlight-card">
+        <h3 style="margin-bottom:16px;">🖥 Claude Code no terminal</h3>
+        <ul class="feature-list">
+          <li>Acesso ao Claude Code como agente de engenharia</li>
+          <li>Contexto de 1 milhão de tokens por sessão</li>
+          <li>Modelos Opus 4.6 e Sonnet 4.6 disponíveis</li>
+          <li>Claude Cowork para automação de tarefas</li>
+        </ul>
+      </div>
+
+      <div class="team-card">
+        <h3 style="margin-bottom:16px;">🤝 Colaboração do time</h3>
+        <ul class="feature-list">
+          <li>Projetos compartilhados com contexto unificado</li>
+          <li>Google Workspace e Microsoft 365 conectados</li>
+          <li>Slack e GitHub integrados</li>
+          <li>Cada membro tem seu próprio limite de uso</li>
+        </ul>
+      </div>
+
+      <div class="team-card">
+        <h3 style="margin-bottom:16px;">🛡 Gestão e controle</h3>
+        <ul class="feature-list">
+          <li>SSO e SCIM centralizados</li>
+          <li>Políticas de permissão de ferramentas MCP</li>
+          <li>Restrições de acesso a arquivos e diretórios</li>
+          <li>Visibilidade de consumo por membro</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="warn" style="margin-top: 28px;">
+      <span class="warn-icon">⚠</span>
+      <span>Cada membro tem seu próprio limite de uso em uma janela de 5 horas. O limite de um dev <strong>não afeta</strong> o dos outros. Se atingir o limite, basta aguardar a janela renovar para continuar.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer>
+  <p style="margin-bottom:8px; font-family:'Syne',sans-serif; font-size:16px; font-weight:700;">Claude Code · Guia do Time</p>
+  <p>Documentação oficial: <a href="https://docs.claude.com/en/docs/claude-code/overview" target="_blank">docs.claude.com/claude-code</a> &nbsp;·&nbsp; Suporte: <a href="https://support.claude.com" target="_blank">support.claude.com</a></p>
+  <p style="margin-top:12px; font-size:12px; color:rgba(122,120,144,0.6);">Guia gerado em maio 2026. Verifique a documentação oficial para informações atualizadas.</p>
+</footer>
+
+<script>
+  function showTab(os) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + os).classList.add('active');
+    document.querySelector(`[data-os="${os}"]`).classList.add('active');
+  }
+
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    const text = pre.textContent;
+    navigator.clipboard.writeText(text.trim()).then(() => {
+      btn.textContent = 'copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'copiar'; btn.classList.remove('copied'); }, 1800);
+    });
+  }
+</script>
+</body>
+</html>
